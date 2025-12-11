@@ -1,0 +1,68 @@
+1. Opis Gry
+Gra jest klasyczną zręcznościówką typu Arkanoid utrzymaną w stylizacji. Gracz steruje paletką poruszającą się w poziomie u dołu ekranu. Celem gry jest odbijanie piłki w taki sposób, aby zbić wszystkie kolorowe bloki rozmieszczone w górnej części planszy.
+
+Bloki posiadają różną wytrzymałość (od 1 do 3 uderzeń) w zależności od koloru.
+Zbijanie bloków generuje punkty.
+Zniszczenie bloku daje szansę na wypadnięcie bonusu w kształcie serca:
+	Czerwone krysztalki: Dodaje punkty
+	Czarne krysztalki: Odejmuje punkty
+Gra kończy się, gdy piłka spadnie poniżej dolnej krawędzi ekranu.
+
+2. Realizacja Wymagań Projektowych
+Poniżej przedstawiłam sposób realizacji poszczególnych punktów z zadania:
+
+Program w trybie graficznym z animowanymi obiektami
+
+Wykorzystano bibliotekę SFML do grafiki 2D.
+Główna pętla gry (Game::update i Game::render) odpowiada za odświeżanie klatek, co zapewnia płynną animację ruchu piłki, paletki oraz spadających bonusów.
+
+Sterowanie użytkownika z klawiatury
+
+Zaimplementowano obsługę zdarzeń klawiatury (sf::Keyboard).
+Strzałki / A, D: Sterowanie paletką lewo/prawo.
+F5: Szybki zapis stanu gry.
+Enter/Strzałki w menu: Nawigacja po menu.
+ESC: Powrót do menu.
+
+Co najmniej 4 elementy animowane
+
+Piłka: Porusza się po ekranie, odbijając się od ścian i obiektów.
+Paletka: Porusza się płynnie w poziomie pod kontrolą gracza.
+Bonus: Element o nieregularnym kształcie (zrealizowany jako sf::ConvexShape tworzący kształt kryształku), który spada w dół ekranu i znika po zebraniu.
+Licznik Punktów (sf::Text): Element dynamiczny tekstowy, który aktualizuje wyświetlaną treść ("Punkty: X") w czasie rzeczywistym po każdym trafieniu lub zebraniu bonusu.
+
+Mechanizmy kolizji pomiędzy obiektami
+
+Piłka vs Ściany: Odbicie wektora prędkości.
+Piłka vs Paletka: Obliczenie kąta odbicia zależnego od miejsca uderzenia.
+Piłka vs Bloki: Wykrycie trafienia, zmniejszenie HP bloku i odbicie piłki.
+Bonus vs Paletka: Sprawdzenie przecięcia granic w celu zebrania bonusu.
+
+Struktury danych i klasy przechowujące obiekty
+
+Wykorzystano kontenery STL do zarządzania kolekcjami obiektów:
+std::vector<Stone> – przechowuje dynamiczną liczbę bloków na planszy.
+std::vector<Bonus> – zarządza aktualnie spadającymi bonusami.
+std::vector<BlockData> – struktura pomocnicza używana przy zapisie stanu gry.
+
+Zapis i odczyt stanu gry
+
+Klasa GameState odpowiada za pełną serializację danych do pliku tekstowego savegame.txt.
+Zapisywane parametry to: pozycja paletki, pozycja i prędkość piłki, bieżący wynik oraz lista wszystkich bloków wraz z ich pozycją i punktami życia.
+
+Funkcje z parametrem przekazywanym przez wskaźnik lub referencję
+
+void render(RenderTarget& target) – przekazanie referencji do okna renderowania (uniknięcie kopiowania dużego obiektu).
+bool collidePaddle(const Paletka& p) – stała referencja do obiektu paletki (odczyt wymiarów bez kopiowania).
+void apply(Paletka& p, Pilka& b, ...) – referencje służące do nadpisania stanu obiektów gry danymi wczytanymi z pliku.
+
+Obsługa zakończenia programu, przechodzenie między ekranami
+
+Zastosowano prostą maszynę stanów opartą na enum class AppState { Menu, Playing } w pliku main.cpp.
+Struktura ta pozwala na płynne przechodzenie z Menu do Gry (nowej lub wczytanej), powrót do Menu klawiszem ESC oraz bezpieczne zamknięcie okna aplikacji.
+
+9. Obiektowa architektura programu
+
+Kod został podzielony na odrębne pliki nagłówkowe (.h) i źródłowe (.cpp).
+Enkapsulacja: Pola klas są prywatne, a dostęp do nich możliwy jest tylko przez publiczne metody (gettery/settery).
+Dziedziczenie: Klasa Stone dziedziczy po sf::RectangleShape, co pozwala jej korzystać z metod rysowania SFML, rozszerzając je o logikę gry (HP, stan zniszczenia).
